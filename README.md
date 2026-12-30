@@ -1,31 +1,84 @@
 # Pikachu weather clock
 
-Firmware for the Waveshare ESP32-C6-Touch-LCD-1.47 (172x320, AXS5106L touch), built with PlatformIO.
+An unofficial, fan-made desk clock with weather, pixel art and two mini-games, for the
+Waveshare ESP32-C6-Touch-LCD-1.47.
 
-## Features
-- Clock with date and temperature, night theme from 22:00 to 07:00 with dimmed backlight
-- Artwork screen, tomorrow and weekly forecast (Open-Meteo), details
-- Pika Dash (tap to jump) and Volt Leap (idle jumping companion, progress saved on the board)
-- Audit log on internal flash: send `l` in the serial monitor to print it
-
-## Setup
-1. `cp include/secrets.example.h include/secrets.h` and add your Wi-Fi details.
-2. Optional: add your own place (`HOME_...`) in the same file. It appears first in the location list.
-3. `pio run -t upload`
-
-The first upload formats the data partition for the log. Back up the board first if it holds anything you need.
-
-## Controls
-- Tap: next screen. Swipe: previous or next screen (changes picture on the artwork screen).
-- Long press: brightness.
-- Location: long press on the details screen, then swipe to browse, tap to choose, long press to cancel.
-  This sets the weather and the time zone, and is remembered. Edit the list in `src/location.h`.
-- Pika Dash: tap to jump; swipe right for Volt Leap, swipe left or long press for the clock.
-- Volt Leap: taps press buttons; long press repeats the two-dot touch setup.
-
-## Artwork
 ![Sprites](docs/sprites.png)
 
-All sprites are pixel art drawn in code by `python3 tools/draw_sprites.py` (needs Pillow).
-This is an unofficial fan project. Pokémon and its characters belong to their owners, and this
-project is not affiliated with or endorsed by them.
+## Features
+- Clock with date and temperature, and a dimmed night theme from 22:00 to 07:00
+- Tomorrow's weather and a 7-day forecast from Open-Meteo, no API key needed
+- Location picker with 26 cities, which also sets the time zone
+- Pika Dash (tap to jump) and Volt Leap (idle jumping companion, progress saved on the board)
+- Event log on internal flash: send `l` in the serial monitor to print it
+
+## What you need
+- Waveshare ESP32-C6-Touch-LCD-1.47 (172x320 screen, AXS5106L touch)
+- A USB data cable and a 2.4 GHz Wi-Fi network
+- [PlatformIO](https://platformio.org/install)
+- Optional: a microSD card, used to keep the last forecast
+
+## Install
+The first upload formats the board's data partition. Back up the board first if it holds anything you need.
+
+1. Download the code:
+   ```sh
+   git clone https://github.com/kpetachki-ai/pikachu-clock.git
+   cd pikachu-clock
+   ```
+2. Create your settings file, then add your Wi-Fi name and password to it:
+   ```sh
+   cp include/secrets.example.h include/secrets.h
+   ```
+   You can also add your own place there (`HOME_...`). It appears first in the location list.
+   Git ignores `secrets.h`, so it is not uploaded.
+3. Check `upload_port` and `monitor_port` in `platformio.ini`. They are set to `/dev/ttyACM0` (Linux).
+   On Windows use something like `COM3`; on macOS, `/dev/cu.usbmodem...`.
+4. Plug in the board and run:
+   ```sh
+   pio run -t upload
+   ```
+
+## Controls
+| Where | Action |
+|---|---|
+| Most screens | Tap: next screen. Swipe: previous or next. Hold: brightness |
+| Artwork | Swipe: change picture |
+| Details | Hold: open the location list |
+| Location list | Swipe: browse. Tap: choose. Hold: cancel |
+| Pika Dash | Tap: jump. Swipe right: Volt Leap. Swipe left or hold: clock |
+| Volt Leap | Tap: press buttons. Swipe: leave. Hold: repeat the two-dot touch setup |
+
+## Troubleshooting
+- **Bolt icon blinks grey:** no Wi-Fi. Check `include/secrets.h` and that the network is 2.4 GHz.
+- **Weather keeps loading:** it retries every 30 seconds. Send `l` in `pio device monitor` to see why.
+- **Upload cannot find the board:** check the cable carries data and the port in `platformio.ini`.
+
+## Status
+The location picker and pixel art are new. They compile, but have not yet been tested on a board.
+
+## Privacy
+The clock sends the chosen coordinates to Open-Meteo to get the forecast, and gets the time from
+`pool.ntp.org` and `time.google.com`. The weather server's certificate is not checked.
+
+## Project layout
+| Path | Contents |
+|---|---|
+| `src/main.cpp` | Setup, Wi-Fi, weather |
+| `src/ui.h` | Screens and touch |
+| `src/location.h` | Places and time zones |
+| `src/game.h`, `src/game_volt_leap.cpp` | Games |
+| `tools/draw_sprites.py` | Draws the sprites and writes `src/assets/sprites.h` (needs Pillow) |
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+- Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)
+- Libraries: Arduino_GFX, Adafruit GFX, Adafruit ST7735/ST7789 and ArduinoJson, under their own licences
+
+## Licence and trademarks
+The code is under the [MIT License](LICENSE). The licence does not cover the Pokémon characters or names.
+
+This is a non-commercial fan project. Pokémon and its characters belong to Nintendo, Creatures Inc.,
+GAME FREAK inc. and The Pokémon Company. This project is not affiliated with or endorsed by them.
