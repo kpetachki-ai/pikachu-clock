@@ -17,6 +17,12 @@ Waveshare ESP32-C6-Touch-LCD-1.47.
 - A USB data cable and a 2.4 GHz Wi-Fi network
 - [PlatformIO](https://platformio.org/install)
 - Optional: a microSD card, used to keep the last forecast
+- Optional: a 3D printer for the case
+
+## 3D-printed case
+[![Case](enclosure/images/front.png)](enclosure/README.md)
+
+Print files, the editable design and instructions are in [enclosure/](enclosure/README.md).
 
 ## Install
 The first upload formats the board's data partition. Back up the board first if it holds anything you need.
@@ -68,6 +74,7 @@ The clock sends the chosen coordinates to Open-Meteo to get the forecast, and ge
 | `src/ui.h` | Screens and touch |
 | `src/location.h` | Places and time zones |
 | `src/game.h`, `src/game_volt_leap.cpp` | Games |
+| `enclosure/` | 3D-printed case |
 | `tools/draw_sprites.py` | Draws the sprites and writes `src/assets/sprites.h` (needs Pillow) |
 
 ## Contributing
